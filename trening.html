@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер по Markdown</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .progress {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ddd;
+            transition: 0.3s;
+        }
+
+        .dot.active {
+            background: #667eea;
+            transform: scale(1.2);
+        }
+
+        .dot.correct {
+            background: #4caf50;
+        }
+
+        .dot.wrong {
+            background: #f44336;
+        }
+
+        .task {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .task h2 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .task p {
+            color: #444;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .task code {
+            background: #e8ecff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: #333;
+        }
+
+        .editor-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .editor-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #667eea;
+        }
+
+        .preview {
+            min-height: 180px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .preview h1, .preview h2, .preview h3 {
+            margin: 8px 0;
+            color: #333;
+        }
+
+        .preview h1 { font-size: 22px; }
+        .preview h2 { font-size: 18px; }
+        .preview h3 { font-size: 16px; }
+
+        .preview p { margin: 6px 0; }
+        .preview ul, .preview ol { margin: 6px 0 6px 20px; }
+
+        .preview code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+
+        .preview pre {
+            background: #2d2d2d;
+            color: #f0f0f0;
+            padding: 10px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+
+        .preview pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .preview blockquote {
+            border-left: 3px solid #667eea;
+            padding-left: 12px;
+            color: #666;
+            margin: 6px 0;
+        }
+
+        .preview a {
+            color: #667eea;
+        }
+
+        .preview strong { font-weight: 700; }
+        .preview em { font-style: italic; }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-check {
+            background: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-check:hover {
+            background: #5568d3;
+        }
+
+        .btn-next {
+            background: #4caf50;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-next:hover {
+            background: #3d9142;
+        }
+
+        .btn-hint {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-hint:hover {
+            background: #e68a00;
+        }
+
+        .btn-reset {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #d32f2f;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            display: none;
+            background: #fff3cd;
+            border-left: 4px solid #ff9800;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-top: 15px;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        .hint.show {
+            display: block;
+        }
+
+        .result {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+
+        .result.wrong {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .finish {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .finish.show {
+            display: block;
+        }
+
+        .finish h2 {
+            color: #4caf50;
+            margin-bottom: 15px;
+        }
+
+        .finish p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Тренажер по Markdown</h1>
+        <p class="subtitle">Напиши Markdown-разметку по заданию и проверь результат</p>
+
+        <div class="progress" id="progress"></div>
+
+        <div id="quizArea">
+            <div class="task">
+                <h2>Задание <span id="taskNum">1</span> из <span id="taskTotal">8</span></h2>
+                <p id="taskText"></p>
+            </div>
+
+            <div class="editor-area">
+                <div class="panel">
+                    <label>✏️ Твой Markdown</label>
+                    <textarea id="input" placeholder="Введи Markdown-код здесь..."></textarea>
+                </div>
+                <div class="panel">
+                    <label>👁 Предпросмотр</label>
+                    <div class="preview" id="preview"></div>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-check" id="checkBtn">Проверить</button>
+                <button class="btn-next" id="nextBtn" disabled>Дальше →</button>
+                <button class="btn-hint" id="hintBtn">💡 Подсказка</button>
+                <button class="btn-reset" id="resetBtn">↻ Заново</button>
+            </div>
+
+            <div class="hint" id="hint"></div>
+            <div class="result" id="result"></div>
+        </div>
+
+        <div class="finish" id="finish">
+            <h2>🎉 Тренировка завершена!</h2>
+            <p>Твой результат:</p>
+            <div class="score" id="finalScore">0 / 8</div>
+            <p id="finishMessage"></p>
+            <button class="btn-check" id="restartBtn" style="flex:none; padding: 12px 40px;">Пройти заново</button>
+        </div>
+    </div>
+
+    <script>
+        // Простой конвертер Markdown -> HTML (для предпросмотра и проверки)
+        function mdToHtml(md) {
+            // Экранирование HTML
+            let html = md.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            // Код в блоках ```
+            html = html.replace(/```([\s\S]*?)```/g, (m, code) => {
+                return '<pre><code>' + code.trim() + '</code></pre>';
+            });
+
+            // Заголовки
+            html = html.replace(/^###### (.*)$/gm, '<h6>$1</h6>');
+            html = html.replace(/^##### (.*)$/gm, '<h5>$1</h5>');
+            html = html.replace(/^#### (.*)$/gm, '<h4>$1</h4>');
+            html = html.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+            html = html.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+            html = html.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+
+            // Жирный и курсив
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/__(.*?)__/g, '<strong>$1</strong>');
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            html = html.replace(/_(.*?)_/g, '<em>$1</em>');
+
+            // Inline код
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+            // Ссылки
+            html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+
+            // Цитаты
+            html = html.replace(/^> (.*)$/gm, '<blockquote>$1</blockquote>');
+
+            // Списки
+            html = html.replace(/^\s*[-*+] (.*)$/gm, '<li>$1</li>');
+            html = html.replace(/^\s*\d+\. (.*)$/gm, '<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>\n?)+/g, (m) => '<ul>' + m + '</ul>');
+
+            // Абзацы
+            html = html.split('\n').map(line => {
+                if (line.trim() === '') return '';
+                if (/^<(h[1-6]|ul|ol|li|pre|blockquote)/.test(line.trim())) return line;
+                return '<p>' + line + '</p>';
+            }).join('\n');
+
+            return html;
+        }
+
+        // Задания
+        const tasks = [
+            {
+                text: 'Сделай заголовок первого уровня с текстом <code>Привет, мир!</code>',
+                hint: 'Заголовок первого уровня начинается с одного символа <code>#</code> и пробела.',
+                check: (input) => /^#\s+Привет,\s*мир!?\s*$/m.test(input.trim()),
+                correctAnswer: '# Привет, мир!'
+            },
+            {
+                text: 'Напиши слово <code>жирный</code> жирным шрифтом',
+                hint: 'Жирный текст оборачивается в двойные звёздочки <code>**текст**</code> или двойные подчёркивания <code>__текст__</code>.',
+                check: (input) => /\*\*жирный\*\*|__жирный__/i.test(input),
+                correctAnswer: '**жирный**'
+            },
+            {
+                text: 'Напиши слово <code>курсив</code> курсивом',
+                hint: 'Курсив оборачивается в одинарные звёздочки <code>*текст*</code> или подчёркивания <code>_текст_</code>.',
+                check: (input) => /\*курсив\*|_курсив_/i.test(input),
+                correctAnswer: '*курсив*'
+            },
+            {
+                text: 'Сделай ссылку с текстом <code>Яндекс</code>, ведущую на <code>https://ya.ru</code>',
+                hint: 'Ссылка: <code>[текст](URL)</code>',
+                check: (input) => /\[Яндекс\]\(https:\/\/ya\.ru\)/i.test(input),
+                correctAnswer: '[Яндекс](https://ya.ru)'
+            },
+            {
+                text: 'Создай маркированный список из трёх пунктов: <code>Яблоко</code>, <code>Банан</code>, <code>Апельсин</code>',
+                hint: 'Каждый пункт списка начинается с <code>-</code> или <code>*</code> и пробела.',
+                check: (input) => {
+                    const lines = input.split('\n').map(l => l.trim()).filter(l => l);
+                    const items = lines.filter(l => /^[-*+]\s+/.test(l)).map(l => l.replace(/^[-*+]\s+/, '').trim());
+                    return items.length === 3 &&
+                           items.includes('Яблоко') &&
+                           items.includes('Банан') &&
+                           items.includes('Апельсин');
+                },
+                correctAnswer: '- Яблоко\n- Банан\n- Апельсин'
+            },
+            {
+                text: 'Сделай цитату с текстом <code>Знание — сила</code>',
+                hint: 'Цитата начинается с символа <code>&gt;</code> и пробела.',
+                check: (input) => /^>\s+Знание\s*[—-]\s*сила/i.test(input.trim()),
+                correctAnswer: '> Знание — сила'
+            },
+            {
+                text: 'Сделай заголовок второго уровня с текстом <code>Раздел</code>',
+                hint: 'Заголовок второго уровня начинается с двух символов <code>##</code> и пробела.',
+                check: (input) => /^##\s+Раздел\s*$/m.test(input.trim()),
+                correctAnswer: '## Раздел'
+            },
+            {
+                text: 'Напиши код <code>console.log("Hi")</code> в виде inline-кода (в одну строку)',
+                hint: 'Inline-код оборачивается в одинарные обратные кавычки: <code>`код`</code>',
+                check: (input) => /`console\.log\("Hi"\)`/.test(input),
+                correctAnswer: '`console.log("Hi")`'
+            }
+        ];
+
+        let currentTask = 0;
+        let results = new Array(tasks.length).fill(null);
+        let answered = false;
+
+        const input = document.getElementById('input');
+        const preview = document.getElementById('preview');
+        const taskText = document.getElementById('taskText');
+        const taskNum = document.getElementById('taskNum');
+        const taskTotal = document.getElementById('taskTotal');
+        const progress = document.getElementById('progress');
+        const checkBtn = document.getElementById('checkBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const hint = document.getElementById('hint');
+        const result = document.getElementById('result');
+        const quizArea = document.getElementById('quizArea');
+        const finish = document.getElementById('finish');
+        const finalScore = document.getElementById('finalScore');
+        const finishMessage = document.getElementById('finishMessage');
+        const restartBtn = document.getElementById('restartBtn');
+
+        taskTotal.textContent = tasks.length;
+
+        function renderProgress() {
+            progress.innerHTML = '';
+            tasks.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (i === currentTask) dot.classList.add('active');
+                else if (results[i] === true) dot.classList.add('correct');
+                else if (results[i] === false) dot.classList.add('wrong');
+                progress.appendChild(dot);
+            });
+        }
+
+        function loadTask() {
+            const task = tasks[currentTask];
+            taskNum.textContent = currentTask + 1;
+            taskText.innerHTML = task.text;
+            input.value = '';
+            preview.innerHTML = '';
+            hint.classList.remove('show');
+            hint.innerHTML = '💡 ' + task.hint;
+            result.classList.remove('show');
+            result.className = 'result';
+            checkBtn.disabled = false;
+            nextBtn.disabled = true;
+            answered = false;
+            input.focus();
+            renderProgress();
+        }
+
+        function updatePreview() {
+            preview.innerHTML = mdToHtml(input.value);
+        }
+
+        input.addEventListener('input', updatePreview);
+
+        checkBtn.addEventListener('click', () => {
+            if (answered) return;
+            const task = tasks[currentTask];
+            const isCorrect = task.check(input.value);
+            results[currentTask] = isCorrect;
+            answered = true;
+
+            result.classList.add('show');
+            if (isCorrect) {
+                result.classList.add('correct');
+                result.textContent = '✅ Верно! Отличная работа.';
+                checkBtn.disabled = true;
+                nextBtn.disabled = false;
+            } else {
+                result.classList.add('wrong');
+                result.innerHTML = '❌ Пока неверно. Попробуй ещё раз или посмотри подсказку.<br><br><strong>Правильный ответ:</strong><br><code>' +
+                    task.correctAnswer.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code>';
+            }
+            renderProgress();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentTask < tasks.length - 1) {
+                currentTask++;
+                loadTask();
+            } else {
+                showFinish();
+            }
+        });
+
+        hintBtn.addEventListener('click', () => {
+            hint.classList.toggle('show');
+        });
+
+        resetBtn.addEventListener('click', () => {
+            if (confirm('Сбросить текущее задание?')) {
+                input.value = '';
+                updatePreview();
+                result.classList.remove('show');
+                hint.classList.remove('show');
+                answered = false;
+                results[currentTask] = null;
+                checkBtn.disabled = false;
+                nextBtn.disabled = true;
+                renderProgress();
+            }
+        });
+
+        function showFinish() {
+            quizArea.style.display = 'none';
+            finish.classList.add('show');
+            const score = results.filter(r => r === true).length;
+            finalScore.textContent = score + ' / ' + tasks.length;
+            const percent = (score / tasks.length) * 100;
+            if (percent === 100) finishMessage.textContent = 'Идеально! Ты настоящий мастер Markdown! 🏆';
+            else if (percent >= 75) finishMessage.textContent = 'Отличный результат! Ещё немного практики — и будет идеально. 👍';
+            else if (percent >= 50) finishMessage.textContent = 'Хорошо! Продолжай тренироваться. 💪';
+            else finishMessage.textContent = 'Не сдавайся! Повтори основы и попробуй снова. 📚';
+        }
+
+        restartBtn.addEventListener('click', () => {
+            currentTask = 0;
+            results = new Array(tasks.length).fill(null);
+            finish.classList.remove('show');
+            quizArea.style.display = 'block';
+            loadTask();
+        });
+
+        // Старт
+        loadTask();
+    </script>
+</body>
+</html>
